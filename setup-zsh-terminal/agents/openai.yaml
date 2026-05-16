@@ -1,0 +1,4 @@
+interface:
+  display_name: "Setup Zsh Terminal"
+  short_description: "Configure zsh, p10k, fzf, Node, and colors."
+  default_prompt: "Use $setup-zsh-terminal to set up or repair my modern zsh terminal environment."

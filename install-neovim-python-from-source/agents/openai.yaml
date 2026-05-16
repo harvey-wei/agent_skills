@@ -1,0 +1,4 @@
+interface:
+  display_name: "Install Neovim Python From Source"
+  short_description: "Build Neovim from source and configure Python LSP/debugging."
+  default_prompt: "Install or repair a source-built Neovim setup for Python development."

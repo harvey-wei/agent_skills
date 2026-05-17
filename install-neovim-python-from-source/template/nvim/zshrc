@@ -198,4 +198,4 @@ export PKG_CONFIG_PATH=${PKG_CONFIG_PATH}:"/usr/local/lib/pkgconfig"
 . "$HOME/.local/bin/env"
 
 # opencode
-export PATH=/home/harveyai/.opencode/bin:$PATH
+export PATH="$HOME/.opencode/bin:$PATH"

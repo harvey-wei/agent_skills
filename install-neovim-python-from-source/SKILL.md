@@ -1,6 +1,6 @@
 ---
 name: install-neovim-python-from-source
-description: Install Neovim from source on Ubuntu, deploy the bundled Neovim template to ~/.config/nvim, and set up a Python-first workflow with Mason, pyright, and debugpy. Use this whenever the user wants a source-built Neovim setup, asks to install or repair their Neovim config, wants Python LSP/debugging working in Neovim, or reports Neovim Python navigation issues like go-to-definition failing while another editor works.
+description: Install Neovim from source on Ubuntu, deploy the bundled Neovim template to ~/.config/nvim, and set up a Python-first workflow with Mason, pyright, debugpy, and opencode.nvim. Use this whenever the user wants a source-built Neovim setup, asks to install or repair their Neovim config, wants Python LSP/debugging or OpenCode integration working in Neovim, or reports Neovim Python navigation issues like go-to-definition failing while another editor works.
 ---
 
 # Install Neovim Python Setup
@@ -12,6 +12,7 @@ Use this skill when the target state is:
 - Neovim built from source on Ubuntu
 - The bundled template deployed to `~/.config/nvim`
 - Python-first LSP and debugging via Mason
+- OpenCode CLI plus `nickjvandyke/opencode.nvim`
 - No `avante.nvim`, `clangd`, or `codelldb`
 - Reliable Python navigation, including projects that import with `from src...`
 
@@ -27,6 +28,7 @@ Follow the steps in order. All plugin installation, Mason package installation, 
 - Back up any existing `~/.config/nvim` before replacing it.
 - Keep Mason tools aligned with the final config.
 - Require Node.js >= 20 before installing `pyright`; Ubuntu's old system Node versions can make pyright fail.
+- Require `opencode` on `PATH` before validating `opencode.nvim`.
 - Never overwrite an existing `~/.zshrc`; use `template/nvim/zshrc` only as a reference unless no `~/.zshrc` exists.
 
 ## Step 1: Install Host Dependencies
@@ -63,6 +65,16 @@ tar xf lazygit.tar.gz lazygit
 sudo install lazygit /usr/local/bin
 rm -f lazygit lazygit.tar.gz
 lazygit --version
+```
+
+Install the OpenCode CLI using the official installer if `opencode` is not already available:
+
+```bash
+if ! command -v opencode >/dev/null 2>&1; then
+  curl -fsSL https://opencode.ai/install | bash
+fi
+export PATH="$HOME/.opencode/bin:$PATH"
+opencode --version
 ```
 
 Ensure Node.js 20+ is active before Mason installs pyright:
@@ -122,6 +134,7 @@ Before launching Neovim, inspect the deployed config:
 - Pyright settings include `python.analysis.extraPaths` with at least `"."`.
 - `lua/plugins/debug.lua` has `ensure_installed = { 'python', 'bash' }` and keeps interpreter selection order: project `venv` / `.venv`, then `CONDA_PREFIX`, then `VIRTUAL_ENV`, then Mason `debugpy`.
 - `lua/plugins/treesitter.lua` does not force-install `c`, `cpp`, or `cuda`.
+- `lua/plugins/opencode.lua` installs `nickjvandyke/opencode.nvim` with `version = "*"`, enables `snacks.input` and `snacks.picker` integration, and keeps OpenCode mappings under `<leader>O` to avoid conflicting with Claude Code mappings under `<leader>a` and native `<C-a>` / `<C-x>`.
 - Do not add `avante.nvim`, `clangd`, `codelldb`, or Treesitter parsers for `c`, `cpp`, or `cuda`.
 
 Expected pyright core:
@@ -231,6 +244,7 @@ zsh --version
 python3 --version
 node --version
 npm --version
+opencode --version
 ```
 
 Validate Neovim shell:
@@ -253,6 +267,16 @@ nvim --headless -c "lua vim.defer_fn(function()
   end)
 end, 1000)"
 ```
+
+Validate OpenCode integration:
+
+```bash
+nvim --headless "+checkhealth opencode" "+write! /tmp/opencode-health.txt" +qa
+sed -n '1,120p' /tmp/opencode-health.txt
+rm -f /tmp/opencode-health.txt
+```
+
+Success criteria: `opencode`, `curl`, `pgrep`, `lsof`, `snacks.input`, and `snacks.picker` all report OK.
 
 Validate pyright attachment:
 
@@ -348,6 +372,7 @@ If the repo uses `src` as a package, adding `src/__init__.py` can make resolutio
 ```text
 Progress:
 - [ ] Host dependencies installed, including node >= 20, lazygit, and fzf v0.48+
+- [ ] opencode CLI installed and available on PATH
 - [ ] Neovim built from source and ./build/bin/nvim --version works
 - [ ] Neovim installed to /usr/local/bin/nvim
 - [ ] Bundled template copied to ~/.config/nvim
@@ -355,10 +380,12 @@ Progress:
 - [ ] debug.lua keeps python/bash DAP setup with no delve/codelldb
 - [ ] No avante.nvim, clangd, or codelldb remains configured
 - [ ] No c/cpp/cuda Treesitter parsers installed
+- [ ] opencode.nvim is present in the bundled template and uses <leader>O mappings
 - [ ] Lazy restore completed headlessly
 - [ ] Mason installed pyright, debugpy, lua-language-server, bash-debug-adapter headlessly
 - [ ] TSUpdateSync completed headlessly
 - [ ] nvim --headless shell check returns zsh
+- [ ] :checkhealth opencode passes
 - [ ] nvim --headless pyright attaches to .py file with correct extraPaths
 - [ ] nvim --headless DAP adapter configured with debugpy
 - [ ] fzf --zsh works without "unknown option" error

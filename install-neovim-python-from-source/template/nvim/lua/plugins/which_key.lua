@@ -27,6 +27,8 @@ return
 			{ "<leader>d", group = "Debug" },
 			{ "<leader>e", group = "Explorer" },
 			{ "<leader>a", group = "AI/Claude Code" },
+			{ "<leader>O", group = "OpenCode" },
+			{ "<leader>O", group = "OpenCode", mode = "t" },
 
 			{ "<C-w>", group = "Window", mode = { "n", "t" } },
 			{ "<C-w>h", "<C-\\><C-n><C-w>h", desc = "Move to left window", mode = "t" },
